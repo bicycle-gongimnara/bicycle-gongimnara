@@ -47,7 +47,7 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 </main>
 <script>
 // 여기서 정비 항목과 공임을 고치세요
-const JOBS=[["펑크 수리",8000],["브레이크 조정",10000],["변속기 조정",12000],["체인 교체",10000],["기본 점검",15000]];
+const JOBS=[["펑크 수리 공임+튜브",15000],["브레이크 조정",10000],["변속기 조정",12000],["8단이하체인 교체",25000],["기본 점검",15000]];
 const $=id=>document.getElementById(id);
 JOBS.forEach(([n,p],i)=>$("jobs").insertAdjacentHTML("beforeend",
 `<label class="opt"><span><input type="radio" name="job" value="${i}" required> ${n}</span><b>${p.toLocaleString()}원</b></label>`));
