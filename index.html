@@ -11,6 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:480px;margin:auto;padding:24px 16px 48px}
 a{color:var(--main)}
+#book{display:block;padding:14px;border-radius:6px;background:var(--main);color:var(--on);font-weight:700;text-align:center;text-decoration:none}
 h1{margin:0;font-size:2rem;line-height:1.25;border-bottom:8px solid var(--tag);padding-bottom:12px}
 p{color:var(--sub)}
 fieldset{border:0;padding:0;margin:28px 0 0}
@@ -22,8 +23,6 @@ input:not([type=radio]){width:100%;padding:12px;margin-bottom:8px;border:1px sol
 button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;background:var(--main);color:var(--on);font-weight:700}
 #done{margin-top:16px;background:var(--card);border-left:8px solid var(--tag);padding:12px;white-space:pre-line}
 #done:empty{display:none}
-#kakao{display:block;margin-top:12px;padding:14px;border-radius:6px;background:#fee500;color:#191600;font-weight:700;text-align:center;text-decoration:none}
-#kakao[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -34,9 +33,11 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <p><b>문자·전화 문의</b><br>
 송도점 <a href="tel:01023984416">010-2398-4416</a> · <a href="sms:01023984416">문자</a><br>
 청라점 <a href="tel:01056234416">010-5623-4416</a> · <a href="sms:01056234416">문자</a></p>
+<a id="book" href="https://docs.google.com/forms/d/e/1FAIpQLSdU08TYoSUCLX8hjcIa0Wp8aco_kJ22vMFROnLtaWIGrMuM1A/viewform" target="_blank" rel="noopener">예약하기</a>
+<p>아래에서는 예상 금액을 미리 확인할 수 있습니다.</p>
 <form id="f">
 <fieldset><legend>지점</legend>
-<label class="opt"><span><input type="radio" name="shop" value="송도점" required> 송도점</span></label>
+<label class="opt"><span><input type="radio" name="shop" value="송도점"> 송도점</span></label>
 <label class="opt"><span><input type="radio" name="shop" value="청라점"> 청라점</span></label>
 </fieldset>
 <fieldset id="jobs"><legend>정비 항목 (여러 개 선택 가능)</legend></fieldset>
@@ -47,18 +48,9 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <p>1~9대는 1대당 7,000원, 10대 이상은 1대당 8,000원</p>
 <input type="number" id="qty" min="0" step="1" placeholder="매입 요청 대수" aria-label="매입 요청 대수">
 </fieldset>
-<fieldset><legend>자전거 위치와 사진</legend>
-<p>자전거 위치와 사진을 주시면 편리합니다. 사진은 카카오톡 채팅창에 첨부해 주세요.</p>
-<input id="addr" placeholder="자전거 위치" aria-label="자전거 위치">
-</fieldset>
-<fieldset><legend>예약자</legend>
-<input id="name" placeholder="이름" aria-label="이름" required>
-<input id="tel" type="tel" placeholder="연락처" aria-label="연락처" required>
-</fieldset>
-<button>예약 내용 확인하기</button>
+<p>자전거 위치와 사진을 주시면 편리합니다. 사진은 <a href="https://pf.kakao.com/_dxlxlkX/chat" target="_blank" rel="noopener">카카오톡 채널</a>로 보내 주세요.</p>
 </form>
 <div id="done" role="status"></div>
-<a id="kakao" href="https://pf.kakao.com/_dxlxlkX/chat" target="_blank" rel="noopener" hidden>카카오톡으로 예약 보내기</a>
 </main>
 <script>
 // 여기서 정비 항목과 공임을 고치세요
@@ -89,35 +81,21 @@ const $=id=>document.getElementById(id);
 JOBS.forEach(([n,p],i)=>$("jobs").insertAdjacentHTML("beforeend",
 `<label class="opt"><span><input type="checkbox" name="job" value="${i}"> ${n}</span><b>${p.toLocaleString()}원</b></label>`));
 const AREA={"송도점":"송도 지역 출장 (2대까지)","청라점":"청라·루원시티 출장 (2대까지)"};
-$("f").addEventListener("change",e=>{
-  if(e.target.name==="shop"){$("area").textContent=AREA[e.target.value];}
-  $("addr").required=$("trip").checked;
-  $("done").textContent="";$("kakao").hidden=true;
-});
-let message="";
-$("kakao").addEventListener("click",()=>{
-  const fail=()=>alert("자동 복사가 안 됐습니다. 화면의 예약 내용을 길게 눌러 복사해 주세요.");
-  navigator.clipboard?navigator.clipboard.writeText(message).catch(fail):fail();
-});
-$("f").addEventListener("submit",e=>{
-  e.preventDefault();
-  const shop=e.target.shop.value;
-  const picked=[...document.querySelectorAll("[name=job]:checked")].map(c=>JOBS[c.value]);
-  const qty=Number($("qty").value);
-  const won=v=>v.toLocaleString()+"원";
-  if(!picked.length&&!qty){$("done").textContent="정비 항목을 고르거나 매입 대수를 입력해 주세요.";$("done").scrollIntoView();return;}
-  const items=picked.slice();
-  if($("trip").checked)items.push([AREA[shop],10000]);
-  const lines=[shop,...items.map(([n,p])=>`${n}: ${won(p)}`)];
-  if(items.length)lines.push(`결제 예상 금액: ${won(items.reduce((t,[,p])=>t+p,0))}`);
+const won=v=>v.toLocaleString()+"원";
+function update(){
+  const shop=$("f").elements.shop.value;
+  if(shop)$("area").textContent=AREA[shop];
+  let total=[...document.querySelectorAll("[name=job]:checked")].reduce((t,c)=>t+JOBS[c.value][1],0);
+  if($("trip").checked)total+=10000;
+  const qty=Math.max(0,Math.floor(Number($("qty").value)));
+  const lines=[];
+  if(total)lines.push(`결제 예상 금액: ${won(total)}`);
   if(qty)lines.push(`폐자전거 매입 ${qty}대, 받으실 금액: ${won(qty*(qty>=10?8000:7000))}`);
-  if($("addr").value)lines.push(`자전거 위치: ${$("addr").value}`);
-  lines.push("2일 내 비대면 정비 예정",`${$("name").value} (${$("tel").value})`);
-  $("done").textContent="아직 접수 전입니다. 아래 버튼을 누른 뒤 채팅창에 붙여넣고 전송해 주세요. 확정 답장을 받으면 예약이 완료됩니다.\n\n"+lines.join("\n");
-  message="[자전거 공임나라 예약 요청]\n"+lines.join("\n");
-  $("kakao").hidden=false;
-  $("done").scrollIntoView();
-});
+  $("done").textContent=lines.join("\n");
+}
+$("f").addEventListener("input",update);
+$("f").addEventListener("change",update);
+$("f").addEventListener("submit",e=>e.preventDefault());
 </script>
 </body>
 </html>
