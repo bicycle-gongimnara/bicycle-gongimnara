@@ -10,6 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 main{max-width:480px;margin:auto;padding:24px 16px 48px}
+a{color:var(--main)}
 h1{margin:0;font-size:2rem;line-height:1.25;border-bottom:8px solid var(--tag);padding-bottom:12px}
 p{color:var(--sub)}
 fieldset{border:0;padding:0;margin:28px 0 0}
@@ -21,12 +22,18 @@ input:not([type=radio]){width:100%;padding:12px;margin-bottom:8px;border:1px sol
 button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;background:var(--main);color:var(--on);font-weight:700}
 #done{margin-top:16px;background:var(--card);border-left:8px solid var(--tag);padding:12px;white-space:pre-line}
 #done:empty{display:none}
+#kakao{display:block;margin-top:12px;padding:14px;border-radius:6px;background:#fee500;color:#191600;font-weight:700;text-align:center;text-decoration:none}
+#kakao[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
 <h1>자전거 공임나라</h1>
 <p>공임을 먼저 확인하고, 송도·청라에서 정비를 예약하세요. 부품 포함 여부는 항목 이름을 확인해 주세요.</p>
+<p><b>2일 내 비대면 정비 예정</b><br>단, 부품 구매가 필요하면 별도 기간을 안내드립니다.</p>
+<p><b>문자·전화 문의</b><br>
+송도점 <a href="tel:01023984416">010-2398-4416</a> · <a href="sms:01023984416">문자</a><br>
+청라점 <a href="tel:01056234416">010-5623-4416</a> · <a href="sms:01056234416">문자</a></p>
 <form id="f">
 <fieldset><legend>지점</legend>
 <label class="opt"><span><input type="radio" name="shop" value="송도점" required> 송도점</span></label>
@@ -35,15 +42,14 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <fieldset id="jobs"><legend>정비 항목 (여러 개 선택 가능)</legend></fieldset>
 <fieldset><legend>출장</legend>
 <label class="opt"><span><input type="checkbox" id="trip"> <span id="area">출장 요청 (지점을 먼저 선택하세요)</span></span><b>10,000원</b></label>
-<input id="addr" placeholder="방문 주소" aria-label="방문 주소" hidden>
 </fieldset>
 <fieldset><legend>폐자전거 매입 (손님께 드리는 금액)</legend>
 <p>1~9대는 1대당 7,000원, 10대 이상은 1대당 8,000원</p>
 <input type="number" id="qty" min="0" step="1" placeholder="매입 요청 대수" aria-label="매입 요청 대수">
 </fieldset>
-<fieldset><legend>방문·출장 일시</legend>
-<input type="date" id="date" aria-label="날짜" required>
-<input type="time" id="time" aria-label="시간" min="10:00" max="19:00" required>
+<fieldset><legend>자전거 위치와 사진</legend>
+<p>자전거 위치와 사진을 주시면 편리합니다. 사진은 카카오톡 채팅창에 첨부해 주세요.</p>
+<input id="addr" placeholder="자전거 위치" aria-label="자전거 위치">
 </fieldset>
 <fieldset><legend>예약자</legend>
 <input id="name" placeholder="이름" aria-label="이름" required>
@@ -52,6 +58,7 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <button>예약 내용 확인하기</button>
 </form>
 <div id="done" role="status"></div>
+<a id="kakao" href="https://pf.kakao.com/_dxlxlkX/chat" target="_blank" rel="noopener" hidden>카카오톡으로 예약 보내기</a>
 </main>
 <script>
 // 여기서 정비 항목과 공임을 고치세요
@@ -81,12 +88,16 @@ const JOBS=[
 const $=id=>document.getElementById(id);
 JOBS.forEach(([n,p],i)=>$("jobs").insertAdjacentHTML("beforeend",
 `<label class="opt"><span><input type="checkbox" name="job" value="${i}"> ${n}</span><b>${p.toLocaleString()}원</b></label>`));
-const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$("date").min=d.toISOString().slice(0,10);
 const AREA={"송도점":"송도 지역 출장 (2대까지)","청라점":"청라·루원시티 출장 (2대까지)"};
 $("f").addEventListener("change",e=>{
   if(e.target.name==="shop"){$("area").textContent=AREA[e.target.value];}
-  $("addr").hidden=!$("trip").checked;$("addr").required=$("trip").checked;
-  $("done").textContent="";
+  $("addr").required=$("trip").checked;
+  $("done").textContent="";$("kakao").hidden=true;
+});
+let message="";
+$("kakao").addEventListener("click",()=>{
+  const fail=()=>alert("자동 복사가 안 됐습니다. 화면의 예약 내용을 길게 눌러 복사해 주세요.");
+  navigator.clipboard?navigator.clipboard.writeText(message).catch(fail):fail();
 });
 $("f").addEventListener("submit",e=>{
   e.preventDefault();
@@ -100,9 +111,11 @@ $("f").addEventListener("submit",e=>{
   const lines=[shop,...items.map(([n,p])=>`${n}: ${won(p)}`)];
   if(items.length)lines.push(`결제 예상 금액: ${won(items.reduce((t,[,p])=>t+p,0))}`);
   if(qty)lines.push(`폐자전거 매입 ${qty}대, 받으실 금액: ${won(qty*(qty>=10?8000:7000))}`);
-  if($("trip").checked)lines.push(`주소: ${$("addr").value}`);
-  lines.push(`${$("date").value} ${$("time").value}`,`${$("name").value} (${$("tel").value})`);
-  $("done").textContent="시안 화면이라 아직 예약이 접수되지는 않습니다.\n"+lines.join("\n");
+  if($("addr").value)lines.push(`자전거 위치: ${$("addr").value}`);
+  lines.push("2일 내 비대면 정비 예정",`${$("name").value} (${$("tel").value})`);
+  $("done").textContent="아직 접수 전입니다. 아래 버튼을 누른 뒤 채팅창에 붙여넣고 전송해 주세요. 확정 답장을 받으면 예약이 완료됩니다.\n\n"+lines.join("\n");
+  message="[자전거 공임나라 예약 요청]\n"+lines.join("\n");
+  $("kakao").hidden=false;
   $("done").scrollIntoView();
 });
 </script>
