@@ -50,7 +50,7 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <fieldset><legend>예약자</legend>
 <input id="name" placeholder="이름" aria-label="이름" required>
 <input id="tel" type="tel" placeholder="연락처" aria-label="연락처" required>
-<input id="addr" placeholder="자전거 위치 (출장 시 필수)" aria-label="자전거 위치">
+<input id="addr" placeholder="자전거 위치 주소(출장 시 필수)" aria-label="자전거 위치 주소">
 <label class="opt"><span><input type="checkbox" id="agree" required> 개인정보 수집·이용 동의</span></label>
 <p>항목: 이름, 연락처, 자전거 위치 / 목적: 예약 처리와 연락 / 보관: 처리 후 6개월. 동의하지 않을 수 있으며, 이 경우 온라인 예약 대신 전화로 문의해 주세요.</p>
 </fieldset>
@@ -115,7 +115,7 @@ $("f").addEventListener("submit",async e=>{
   try{
     const r=await fetch(URL_,{method:"POST",body:text});
     if((await r.text())!=="ok")throw 0;
-    out("예약 요청이 접수되었습니다. 확정 연락을 드리겠습니다.");
+    out("예약 요청이 접수되었습니다. 선택한 지점에서 문자로 확정 일정 및 정비견적 드리겠습니다.");
   }catch(err){
     out("접수 여부를 확인하지 못했습니다. 위의 지점 번호로 전화나 문자를 주세요.");
     $("send").disabled=false;
