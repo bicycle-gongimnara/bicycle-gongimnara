@@ -22,6 +22,7 @@ input:not([type=radio]){width:100%;padding:12px;margin-bottom:8px;border:1px sol
 button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;background:var(--main);color:var(--on);font-weight:700}
 #done{margin-top:16px;background:var(--card);border-left:8px solid var(--tag);padding:12px;white-space:pre-line}
 #done:empty{display:none}
+textarea{font:inherit;width:100%;padding:12px;margin-bottom:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -51,6 +52,7 @@ button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:6px;backgr
 <input id="name" placeholder="이름" aria-label="이름" required>
 <input id="tel" type="tel" placeholder="연락처" aria-label="연락처" required>
 <input id="addr" placeholder="자전거 위치 주소(출장 시 필수)" aria-label="자전거 위치 주소">
+<textarea id="memo" rows="3" placeholder="비고 (작업 수량 등 참고사항)" aria-label="비고"></textarea>
 <label class="opt"><span><input type="checkbox" id="agree" required> 개인정보 수집·이용 동의</span></label>
 <p>항목: 이름, 연락처, 자전거 위치 / 목적: 예약 처리와 연락 / 보관: 처리 후 6개월. 동의하지 않을 수 있으며, 이 경우 온라인 예약 대신 전화로 문의해 주세요.</p>
 </fieldset>
@@ -114,7 +116,7 @@ $("f").addEventListener("submit",async e=>{
   const out=t=>$("result").textContent=t;
   if(!picked.length&&!qty)return out("정비 항목을 고르거나 매입 대수를 입력해 주세요.");
   if($("trip").checked&&!$("addr").value.trim())return out("출장을 위해 자전거 위치를 입력해 주세요.");
-  const text=[`지점: ${shop}`,...picked.map(([n,p])=>`${n}: ${won(p)}`),$("trip").checked?AREA[shop]+": 10,000원":"",$("done").textContent,`위치: ${$("addr").value}`,`이름: ${$("name").value}`,`연락처: ${$("tel").value}`,"개인정보 동의: 예"].filter(Boolean).join("\n");
+  const text=[`지점: ${shop}`,...picked.map(([n,p])=>`${n}: ${won(p)}`),$("trip").checked?AREA[shop]+": 10,000원":"",$("done").textContent,`위치: ${$("addr").value}`,$("memo").value.trim()?`비고: ${$("memo").value.trim()}`:"",`이름: ${$("name").value}`,`연락처: ${$("tel").value}`,"개인정보 동의: 예"].filter(Boolean).join("\n");
   $("send").disabled=true;out("보내는 중입니다...");
   try{
     const r=await fetch(URL_,{method:"POST",body:text});
