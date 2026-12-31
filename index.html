@@ -126,7 +126,7 @@ $("f").addEventListener("submit",async e=>{
   try{
     const r=await fetch(URL_,{method:"POST",body:text});
     if((await r.text())!=="ok")throw 0;
-    out("예약 요청이 접수되었습니다. 선택한 지점에서 문자로 확정 일정 및 정비견적 드리겠습니다.");
+    out("예약 요청이 접수되었습니다. 선택한 지점에서 문자로 확정 일정 및 정확한 정비견적 문자 연락 드리겠습니다.");
   }catch(err){
     out("접수 여부를 확인하지 못했습니다. 위의 지점 번호로 전화나 문자를 주세요.");
     $("send").disabled=false;
